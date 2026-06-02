@@ -1,0 +1,523 @@
+{
+  "lessons": [
+    {
+      "id": "lesson_1",
+      "title": "Урок 1: Первые буквы",
+      "description": "Учим буквы А, Б, В, Г, Д",
+      "icon": "🔤",
+      "steps": [
+        {
+          "id": "step_a",
+          "letter": "А",
+          "letterLower": "а",
+          "name": "А",
+          "phonetic": "а",
+          "acceptedAnswers": ["а", "a"],
+          "exampleWord": "Арбуз",
+          "exampleEmoji": "🍉",
+          "hint": "Скажи букву «А» как в слове «Арбуз»"
+        },
+        {
+          "id": "step_b",
+          "letter": "Б",
+          "letterLower": "б",
+          "name": "Бэ",
+          "phonetic": "бэ",
+          "acceptedAnswers": ["б", "бэ", "бе"],
+          "exampleWord": "Банан",
+          "exampleEmoji": "🍌",
+          "hint": "Скажи букву «Б» как в слове «Банан»"
+        },
+        {
+          "id": "step_v",
+          "letter": "В",
+          "letterLower": "в",
+          "name": "Вэ",
+          "phonetic": "вэ",
+          "acceptedAnswers": ["в", "вэ", "ве"],
+          "exampleWord": "Ворона",
+          "exampleEmoji": "🐦",
+          "hint": "Скажи букву «В» как в слове «Ворона»"
+        },
+        {
+          "id": "step_g",
+          "letter": "Г",
+          "letterLower": "г",
+          "name": "Гэ",
+          "phonetic": "гэ",
+          "acceptedAnswers": ["г", "гэ", "ге"],
+          "exampleWord": "Груша",
+          "exampleEmoji": "🍐",
+          "hint": "Скажи букву «Г» как в слове «Груша»"
+        },
+        {
+          "id": "step_d",
+          "letter": "Д",
+          "letterLower": "д",
+          "name": "Дэ",
+          "phonetic": "дэ",
+          "acceptedAnswers": ["д", "дэ", "де"],
+          "exampleWord": "Дом",
+          "exampleEmoji": "🏠",
+          "hint": "Скажи букву «Д» как в слове «Дом»"
+        }
+      ]
+    },
+    {
+      "id": "lesson_2",
+      "title": "Урок 2: Буквы Е — К",
+      "description": "Учим буквы Е, Ё, Ж, З, И, К",
+      "icon": "📚",
+      "steps": [
+        {
+          "id": "step_e",
+          "letter": "Е",
+          "letterLower": "е",
+          "name": "Е",
+          "phonetic": "е",
+          "acceptedAnswers": ["е", "йе"],
+          "exampleWord": "Ёжик",
+          "exampleEmoji": "🦔",
+          "hint": "Скажи букву «Е» как в слове «Ель»"
+        },
+        {
+          "id": "step_yo",
+          "letter": "Ё",
+          "letterLower": "ё",
+          "name": "Ё",
+          "phonetic": "ё",
+          "acceptedAnswers": ["ё", "йо"],
+          "exampleWord": "Ёжик",
+          "exampleEmoji": "🦔",
+          "hint": "Скажи букву «Ё» как в слове «Ёжик»"
+        },
+        {
+          "id": "step_zh",
+          "letter": "Ж",
+          "letterLower": "ж",
+          "name": "Жэ",
+          "phonetic": "жэ",
+          "acceptedAnswers": ["ж", "жэ", "же"],
+          "exampleWord": "Жираф",
+          "exampleEmoji": "🦒",
+          "hint": "Скажи букву «Ж» как в слове «Жираф»"
+        },
+        {
+          "id": "step_z",
+          "letter": "З",
+          "letterLower": "з",
+          "name": "Зэ",
+          "phonetic": "зэ",
+          "acceptedAnswers": ["з", "зэ", "зе"],
+          "exampleWord": "Заяц",
+          "exampleEmoji": "🐰",
+          "hint": "Скажи букву «З» как в слове «Заяц»"
+        },
+        {
+          "id": "step_i",
+          "letter": "И",
+          "letterLower": "и",
+          "name": "И",
+          "phonetic": "и",
+          "acceptedAnswers": ["и"],
+          "exampleWord": "Игла",
+          "exampleEmoji": "🧵",
+          "hint": "Скажи букву «И» как в слове «Игла»"
+        },
+        {
+          "id": "step_k",
+          "letter": "К",
+          "letterLower": "к",
+          "name": "Ка",
+          "phonetic": "ка",
+          "acceptedAnswers": ["к", "ка"],
+          "exampleWord": "Кот",
+          "exampleEmoji": "🐱",
+          "hint": "Скажи букву «К» как в слове «Кот»"
+        }
+      ]
+    },
+    {
+      "id": "lesson_3",
+      "title": "Урок 3: Слоги с А",
+      "description": "Слоги ба, ва, га, да, жа и слова",
+      "icon": "🎵",
+      "steps": [
+        {
+          "id": "s3_a",
+          "letter": "А",
+          "letterLower": "а",
+          "name": "а",
+          "phonetic": "а",
+          "acceptedAnswers": ["а", "a"],
+          "exampleWord": "Арбуз",
+          "exampleEmoji": "🍉",
+          "hint": "Скажи «а» — как ты говоришь когда удивляешься"
+        },
+        {
+          "id": "s3_ba",
+          "letter": "БА",
+          "letterLower": "ба",
+          "name": "ба",
+          "phonetic": "ба",
+          "acceptedAnswers": ["ба", "ba"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ба» — как начало слова «бабочка»"
+        },
+        {
+          "id": "s3_va",
+          "letter": "ВА",
+          "letterLower": "ва",
+          "name": "ва",
+          "phonetic": "ва",
+          "acceptedAnswers": ["ва", "va"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ва» — как начало слова «вата»"
+        },
+        {
+          "id": "s3_ga",
+          "letter": "ГА",
+          "letterLower": "га",
+          "name": "га",
+          "phonetic": "га",
+          "acceptedAnswers": ["га", "ga"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «га» — как гусь говорит «га-га»"
+        },
+        {
+          "id": "s3_da",
+          "letter": "ДА",
+          "letterLower": "да",
+          "name": "да",
+          "phonetic": "да",
+          "acceptedAnswers": ["да", "da"],
+          "exampleWord": "Да!",
+          "exampleEmoji": "👍",
+          "hint": "Скажи «да» — это значит «yes»"
+        },
+        {
+          "id": "s3_zha",
+          "letter": "ЖА",
+          "letterLower": "жа",
+          "name": "жа",
+          "phonetic": "жа",
+          "acceptedAnswers": ["жа", "zha"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «жа» — как жужжит жук"
+        },
+        {
+          "id": "s3_zhaba",
+          "letter": "ЖА-БА",
+          "letterLower": "жа-ба",
+          "name": "жаба",
+          "phonetic": "жаба",
+          "acceptedAnswers": ["жаба", "жа-ба"],
+          "exampleWord": "Жаба",
+          "exampleEmoji": "🐸",
+          "hint": "Скажи «жаба» — это лягушка"
+        },
+        {
+          "id": "s3_mama",
+          "letter": "МА-МА",
+          "letterLower": "ма-ма",
+          "name": "мама",
+          "phonetic": "мама",
+          "acceptedAnswers": ["мама", "ма-ма", "mama"],
+          "exampleWord": "Мама",
+          "exampleEmoji": "👩",
+          "hint": "Скажи «мама»"
+        },
+        {
+          "id": "s3_papa",
+          "letter": "ПА-ПА",
+          "letterLower": "па-па",
+          "name": "папа",
+          "phonetic": "папа",
+          "acceptedAnswers": ["папа", "па-па", "papa"],
+          "exampleWord": "Папа",
+          "exampleEmoji": "👨",
+          "hint": "Скажи «папа»"
+        },
+        {
+          "id": "s3_p01",
+          "letter": "БА",
+          "letterLower": "ба",
+          "name": "ба",
+          "phonetic": "ба",
+          "acceptedAnswers": ["ба", "ba"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ба»"
+        },
+        {
+          "id": "s3_p02",
+          "letter": "ВА",
+          "letterLower": "ва",
+          "name": "ва",
+          "phonetic": "ва",
+          "acceptedAnswers": ["ва", "va"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ва»"
+        },
+        {
+          "id": "s3_p03",
+          "letter": "ГА",
+          "letterLower": "га",
+          "name": "га",
+          "phonetic": "га",
+          "acceptedAnswers": ["га", "ga"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «га»"
+        },
+        {
+          "id": "s3_p04",
+          "letter": "ДА",
+          "letterLower": "да",
+          "name": "да",
+          "phonetic": "да",
+          "acceptedAnswers": ["да", "da"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «да»"
+        },
+        {
+          "id": "s3_p05",
+          "letter": "ЖА",
+          "letterLower": "жа",
+          "name": "жа",
+          "phonetic": "жа",
+          "acceptedAnswers": ["жа", "zha"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «жа»"
+        },
+        {
+          "id": "s3_p06",
+          "letter": "ВА",
+          "letterLower": "ва",
+          "name": "ва",
+          "phonetic": "ва",
+          "acceptedAnswers": ["ва", "va"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ва»"
+        },
+        {
+          "id": "s3_p07",
+          "letter": "ГА",
+          "letterLower": "га",
+          "name": "га",
+          "phonetic": "га",
+          "acceptedAnswers": ["га", "ga"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «га»"
+        },
+        {
+          "id": "s3_p08",
+          "letter": "ДА",
+          "letterLower": "да",
+          "name": "да",
+          "phonetic": "да",
+          "acceptedAnswers": ["да", "da"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «да»"
+        },
+        {
+          "id": "s3_p09",
+          "letter": "ЖА",
+          "letterLower": "жа",
+          "name": "жа",
+          "phonetic": "жа",
+          "acceptedAnswers": ["жа", "zha"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «жа»"
+        },
+        {
+          "id": "s3_p10",
+          "letter": "БА",
+          "letterLower": "ба",
+          "name": "ба",
+          "phonetic": "ба",
+          "acceptedAnswers": ["ба", "ba"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ба»"
+        },
+        {
+          "id": "s3_p11",
+          "letter": "ГА",
+          "letterLower": "га",
+          "name": "га",
+          "phonetic": "га",
+          "acceptedAnswers": ["га", "ga"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «га»"
+        },
+        {
+          "id": "s3_p12",
+          "letter": "ДА",
+          "letterLower": "да",
+          "name": "да",
+          "phonetic": "да",
+          "acceptedAnswers": ["да", "da"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «да»"
+        },
+        {
+          "id": "s3_p13",
+          "letter": "ЖА",
+          "letterLower": "жа",
+          "name": "жа",
+          "phonetic": "жа",
+          "acceptedAnswers": ["жа", "zha"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «жа»"
+        },
+        {
+          "id": "s3_p14",
+          "letter": "БА",
+          "letterLower": "ба",
+          "name": "ба",
+          "phonetic": "ба",
+          "acceptedAnswers": ["ба", "ba"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ба»"
+        },
+        {
+          "id": "s3_p15",
+          "letter": "ВА",
+          "letterLower": "ва",
+          "name": "ва",
+          "phonetic": "ва",
+          "acceptedAnswers": ["ва", "va"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ва»"
+        },
+        {
+          "id": "s3_p16",
+          "letter": "ДА",
+          "letterLower": "да",
+          "name": "да",
+          "phonetic": "да",
+          "acceptedAnswers": ["да", "da"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «да»"
+        },
+        {
+          "id": "s3_p17",
+          "letter": "ЖА",
+          "letterLower": "жа",
+          "name": "жа",
+          "phonetic": "жа",
+          "acceptedAnswers": ["жа", "zha"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «жа»"
+        },
+        {
+          "id": "s3_p18",
+          "letter": "БА",
+          "letterLower": "ба",
+          "name": "ба",
+          "phonetic": "ба",
+          "acceptedAnswers": ["ба", "ba"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ба»"
+        },
+        {
+          "id": "s3_p19",
+          "letter": "ВА",
+          "letterLower": "ва",
+          "name": "ва",
+          "phonetic": "ва",
+          "acceptedAnswers": ["ва", "va"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ва»"
+        },
+        {
+          "id": "s3_p20",
+          "letter": "ГА",
+          "letterLower": "га",
+          "name": "га",
+          "phonetic": "га",
+          "acceptedAnswers": ["га", "ga"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «га»"
+        },
+        {
+          "id": "s3_p21",
+          "letter": "ЖА",
+          "letterLower": "жа",
+          "name": "жа",
+          "phonetic": "жа",
+          "acceptedAnswers": ["жа", "zha"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «жа»"
+        },
+        {
+          "id": "s3_p22",
+          "letter": "БА",
+          "letterLower": "ба",
+          "name": "ба",
+          "phonetic": "ба",
+          "acceptedAnswers": ["ба", "ba"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ба»"
+        },
+        {
+          "id": "s3_p23",
+          "letter": "ВА",
+          "letterLower": "ва",
+          "name": "ва",
+          "phonetic": "ва",
+          "acceptedAnswers": ["ва", "va"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «ва»"
+        },
+        {
+          "id": "s3_p24",
+          "letter": "ГА",
+          "letterLower": "га",
+          "name": "га",
+          "phonetic": "га",
+          "acceptedAnswers": ["га", "ga"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «га»"
+        },
+        {
+          "id": "s3_p25",
+          "letter": "ДА",
+          "letterLower": "да",
+          "name": "да",
+          "phonetic": "да",
+          "acceptedAnswers": ["да", "da"],
+          "exampleWord": "",
+          "exampleEmoji": "",
+          "hint": "Скажи «да»"
+        }
+      ]
+    }
+  ]
+}
