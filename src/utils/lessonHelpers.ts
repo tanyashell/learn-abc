@@ -1,33 +1,30 @@
-import * as Speech from 'expo-speech';
-import { gptComplete } from '../config/azureAI';
+import { ttsSpeak, gptComplete, AZURE_ENDPOINTS } from '../config/azureAI';
 
 /**
- * Speak text in Russian. When onDone is provided, it ALWAYS fires —
- * either from the Speech.onDone callback or a timeout fallback,
- * whichever comes first. This is needed because browser SpeechSynthesis
- * sometimes drops the onend event.
+ * Speak text in Russian via Azure OpenAI TTS (gpt-4o-mini-tts).
+ * onDone always fires — either on audio end, error, or a silent fallback
+ * when no TTS endpoint is configured.
  */
-export function speakRussian(text: string, onDone?: () => void) {
-  Speech.stop();
-
-  if (!onDone) {
-    Speech.speak(text, { language: 'ru-RU', pitch: 1.1, rate: 0.75 });
+export async function speakRussian(text: string, onDone?: () => void): Promise<void> {
+  if (!AZURE_ENDPOINTS.tts) {
+    setTimeout(() => onDone?.(), 500);
     return;
   }
 
-  // ~130ms per character at rate 0.75, minimum 1.2s
-  const fallbackMs = Math.max(1200, text.length * 130);
-  let fired = false;
-  const fire = () => { if (!fired) { fired = true; onDone(); } };
-  const timer = setTimeout(fire, fallbackMs);
+  try {
+    const arrayBuffer = await ttsSpeak(text);
+    const blob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+    const url  = URL.createObjectURL(blob);
 
-  Speech.speak(text, {
-    language: 'ru-RU',
-    pitch: 1.1,
-    rate: 0.75,
-    onDone:  () => { clearTimeout(timer); fire(); },
-    onError: () => { clearTimeout(timer); fire(); },
-  });
+    const audio = new Audio(url);
+    const finish = () => { URL.revokeObjectURL(url); onDone?.(); };
+    audio.onended = finish;
+    audio.onerror = finish;
+    audio.play().catch(finish);
+  } catch (e) {
+    console.warn('[speakRussian] TTS error:', e);
+    onDone?.();
+  }
 }
 
 /** Fast local check — first pass before GPT. */

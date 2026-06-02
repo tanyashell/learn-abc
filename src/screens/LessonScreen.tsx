@@ -6,6 +6,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import lessonsData from '../data/lessons.json';
 import { checkAnswerWithAI } from '../utils/lessonHelpers';
+import { playCorrectGong, playWrongGong } from '../utils/sounds';
 import { useAzureSpeech }    from '../hooks/useAzureSpeech';
 import { useWhisperRecognition, WhisperResult } from '../hooks/useWhisperRecognition';
 import { RootStackParamList } from '../../App';
@@ -13,12 +14,11 @@ import { RootStackParamList } from '../../App';
 type LessonRouteProp = RouteProp<RootStackParamList, 'Lesson'>;
 type LessonNavProp   = NativeStackNavigationProp<RootStackParamList, 'Lesson'>;
 
-type Phase = 'presenting' | 'speaking' | 'prompting' | 'listening' | 'checking' | 'correct' | 'retrying';
+type Phase = 'presenting' | 'speaking' | 'listening' | 'checking' | 'correct' | 'retrying';
 
 const STATUS: Record<Phase, string> = {
   presenting: '👀 Смотри...',
   speaking:   '👂 Слушай!',
-  prompting:  '🗣 Приготовься!',
   listening:  '🎙 Говори!',
   checking:   '🤖 Проверяю...',
   correct:    '✅ Молодец!',
@@ -31,11 +31,12 @@ export default function LessonScreen() {
   const { lessonId } = route.params;
   const lesson = lessonsData.lessons.find((l) => l.id === lessonId)!;
 
-  const [stepIndex, setStepIndex] = useState(0);
-  const [phase, setPhase]         = useState<Phase>('presenting');
-  const [lastHeard, setLastHeard] = useState('');
-  const [wrongCount, setWrongCount] = useState(0);
-  const [started, setStarted]     = useState(false);
+  const [stepIndex,   setStepIndex]   = useState(0);
+  const [phase,       setPhase]       = useState<Phase>('presenting');
+  const [lastHeard,   setLastHeard]   = useState('');
+  const [noSpeechMsg, setNoSpeechMsg] = useState('');   // shown when STT returns nothing
+  const [wrongCount,  setWrongCount]  = useState(0);
+  const [started,     setStarted]     = useState(false);
 
   const step = lesson.steps[stepIndex];
 
@@ -53,8 +54,8 @@ export default function LessonScreen() {
   // Whisper — STT, much better than Web Speech API for single letters / syllables.
   // Passes the expected sound as a prompt hint for accuracy on short audio.
   const {
-    state: whisperState, countdown, maxCountdown, isSupported,
-    startListening, stopListening, reset: resetSTT,
+    state: whisperState, micLevel,
+    isSupported, startListening, stopListening, reset: resetSTT,
   } = useWhisperRecognition();
 
   // ── Animations ─────────────────────────────────────────────────────────────
@@ -98,6 +99,8 @@ export default function LessonScreen() {
   doListenRef.current = (session: number) => {
     if (sessionRef.current !== session) return;
     setPhase('listening');
+    setLastHeard('');
+    setNoSpeechMsg('');
 
     const s    = stepRef.current;
     const hint = s.name; // tells Whisper exactly what sound to expect
@@ -106,6 +109,7 @@ export default function LessonScreen() {
       if (sessionRef.current !== session) return;
 
       if (result.noSpeech || !result.transcript) {
+        setNoSpeechMsg('Не слышу... попробуй ещё раз');
         setPhase('retrying');
         speak(`${s.name}... Повтори!`, () => {
           if (sessionRef.current !== session) return;
@@ -117,6 +121,7 @@ export default function LessonScreen() {
         return;
       }
 
+      setNoSpeechMsg('');
       setLastHeard(result.transcript);
       setPhase('checking');
 
@@ -124,6 +129,7 @@ export default function LessonScreen() {
         if (sessionRef.current !== session) return;
 
         if (isCorrect) {
+          playCorrectGong();
           setPhase('correct');
           setWrongCount(0);
           const congrats = s.exampleWord ? `Молодец! ${s.exampleWord}` : 'Молодец!';
@@ -139,6 +145,7 @@ export default function LessonScreen() {
             }, 1200);
           });
         } else {
+          playWrongGong();
           const nw = wrongRef.current + 1;
           setWrongCount(nw);
           setPhase('retrying');
@@ -159,21 +166,17 @@ export default function LessonScreen() {
     }, hint);
   };
 
-  // ── runSequence: TTS letter → TTS "Повтори!" → mic ─────────────────────────
+  // ── runSequence: TTS letter → mic ────────────────────────────────────────
   const runSequence = useCallback((session: number) => {
     if (sessionRef.current !== session) return;
     setPhase('speaking');
     speak(stepRef.current.name, () => {
       if (sessionRef.current !== session) return;
-      setPhase('prompting');
-      speak('Повтори!', () => {
+      // 700ms gap: lets speaker audio drain so echo cancellation doesn't suppress mic
+      setTimeout(() => {
         if (sessionRef.current !== session) return;
-        // 700ms gap: lets speaker audio drain so echo cancellation doesn't suppress mic
-        setTimeout(() => {
-          if (sessionRef.current !== session) return;
-          doListenRef.current(session);
-        }, 700);
-      });
+        doListenRef.current(session);
+      }, 700);
     });
   }, [speak]);
 
@@ -194,6 +197,7 @@ export default function LessonScreen() {
     stopSpeaking(); stopListening(); resetSTT();
     setPhase('presenting');
     setLastHeard('');
+    setNoSpeechMsg('');
     setWrongCount(0);
 
     const t = setTimeout(() => {
@@ -221,12 +225,10 @@ export default function LessonScreen() {
   const handleSkip = useCallback(() => { if (stepIndex < lesson.steps.length - 1) jumpTo(stepIndex + 1); }, [stepIndex, lesson.steps.length, jumpTo]);
 
   // ── Derived ────────────────────────────────────────────────────────────────
-  const isCorrect     = phase === 'correct';
-  const isListening   = phase === 'listening';
-  const isRateLimited = whisperState === 'rate-limited';
-  const progress      = (stepIndex / lesson.steps.length) * 100;
-  const hasExample    = Boolean(step.exampleEmoji);
-  const cdProgress    = maxCountdown > 0 ? ((maxCountdown - countdown) / maxCountdown) * 100 : 0;
+  const isCorrect   = phase === 'correct';
+  const isListening = phase === 'listening';
+  const progress    = (stepIndex / lesson.steps.length) * 100;
+  const hasExample  = Boolean(step.exampleEmoji);
 
   const letterLen      = step.letter.replace(/-/g, '').length;
   const letterFontSize = letterLen <= 1 ? 110 : letterLen <= 2 ? 88 : letterLen <= 4 ? 64 : 48;
@@ -264,22 +266,6 @@ export default function LessonScreen() {
         </View>
       )}
 
-      {/* ── RATE-LIMIT COUNTDOWN OVERLAY ── */}
-      {isRateLimited && (
-        <View style={styles.overlay}>
-          <View style={styles.cdCard}>
-            <Text style={styles.cdEmoji}>⏳</Text>
-            <Text style={styles.cdTitle}>Немного подождём</Text>
-            <Text style={styles.cdNumber}>{countdown}</Text>
-            <Text style={styles.cdSub}>сек</Text>
-            <View style={styles.cdBarBg}>
-              <View style={[styles.cdBarFill, { width: `${cdProgress}%` as any }]} />
-            </View>
-            <Text style={styles.cdHint}>Скоро продолжим!</Text>
-          </View>
-        </View>
-      )}
-
       {/* ── MAIN CONTENT ── */}
       <View style={styles.body}>
         {isCorrect ? (
@@ -308,16 +294,32 @@ export default function LessonScreen() {
           {STATUS[phase]}
         </Text>
 
-        {isListening && (
-          <Animated.Text style={[styles.micEmoji, { transform: [{ scale: micPulse }] }]}>
-            🎙
-          </Animated.Text>
+        {/* Mic emoji + live volume bar */}
+        {(isListening || whisperState === 'processing') && (
+          <View style={styles.micRow}>
+            <Animated.Text style={[styles.micEmoji, { transform: [{ scale: micPulse }] }]}>
+              🎙
+            </Animated.Text>
+            <View style={styles.volBarBg}>
+              <View style={[
+                styles.volBarFill,
+                { width: `${micLevel}%` as any },
+                micLevel > 60 ? styles.volHigh : micLevel > 25 ? styles.volMid : styles.volLow,
+              ]} />
+            </View>
+            <Text style={styles.volPct}>{micLevel}%</Text>
+          </View>
         )}
 
+        {/* Live audio result: heard or not */}
         {lastHeard ? (
           <Text style={styles.heardText}>
-            Я услышал: <Text style={styles.heardValue}>«{lastHeard}»</Text>
+            Услышал: <Text style={styles.heardValue}>«{lastHeard}»</Text>
           </Text>
+        ) : noSpeechMsg ? (
+          <Text style={styles.noSpeechText}>{noSpeechMsg}</Text>
+        ) : whisperState === 'processing' ? (
+          <Text style={styles.processingText}>Обрабатываю...</Text>
         ) : null}
 
         {!isSupported && (
@@ -363,7 +365,7 @@ const styles = StyleSheet.create({
   progressBar:  { height: 6, backgroundColor: '#C8D8F0' },
   progressFill: { height: 6, backgroundColor: '#FFD700' },
 
-  overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 20, backgroundColor: 'rgba(74,144,217,0.92)' },
+  overlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', zIndex: 20, backgroundColor: 'rgba(74,144,217,0.92)' },
 
   startCard:    { backgroundColor: '#fff', borderRadius: 28, padding: 36, alignItems: 'center', gap: 16 },
   startLetter:  { fontWeight: 'bold', color: '#1A2B4A', lineHeight: 110 },
@@ -371,14 +373,7 @@ const styles = StyleSheet.create({
   startBtnText: { color: '#fff', fontSize: 22, fontWeight: '800' },
   startHint:    { fontSize: 14, color: '#6B7B9A' },
 
-  cdCard:   { backgroundColor: '#fff', borderRadius: 28, padding: 32, alignItems: 'center', gap: 10, width: 280 },
-  cdEmoji:  { fontSize: 48 },
-  cdTitle:  { fontSize: 20, fontWeight: '700', color: '#1A2B4A' },
-  cdNumber: { fontSize: 64, fontWeight: '900', color: '#4A90D9', lineHeight: 72 },
-  cdSub:    { fontSize: 16, color: '#6B7B9A', marginTop: -8 },
-  cdBarBg:  { width: '100%', height: 10, backgroundColor: '#E0E8F8', borderRadius: 5, overflow: 'hidden', marginTop: 4 },
-  cdBarFill:{ height: 10, backgroundColor: '#4A90D9', borderRadius: 5 },
-  cdHint:   { fontSize: 13, color: '#6B7B9A', textAlign: 'center', marginTop: 4 },
+
 
   body:         { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 18 },
   letterCard:   { width: 220, height: 220, borderRadius: 28, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#4A90D9', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 8 },
@@ -394,11 +389,21 @@ const styles = StyleSheet.create({
 
   statusText:    { fontSize: 20, fontWeight: '700', color: '#4A6080', textAlign: 'center' },
   statusCorrect: { color: '#2E7D32', fontSize: 26 },
-  micEmoji:      { fontSize: 52 },
 
-  heardText:  { fontSize: 16, color: '#4A6080', textAlign: 'center' },
-  heardValue: { fontWeight: '700', color: '#1A2B4A', fontSize: 18 },
-  errorText:  { fontSize: 14, color: '#C62828', textAlign: 'center' },
+  micRow:    { flexDirection: 'row', alignItems: 'center', gap: 10, width: '90%' as any },
+  micEmoji:  { fontSize: 36 },
+  volBarBg:  { flex: 1, height: 14, backgroundColor: '#E0E8F8', borderRadius: 7, overflow: 'hidden' },
+  volBarFill:{ height: 14, borderRadius: 7 },
+  volLow:    { backgroundColor: '#A5D6A7' },
+  volMid:    { backgroundColor: '#FFD54F' },
+  volHigh:   { backgroundColor: '#EF9A9A' },
+  volPct:    { fontSize: 12, color: '#6B7B9A', width: 34, textAlign: 'right' as const },
+
+  heardText:      { fontSize: 16, color: '#4A6080', textAlign: 'center' },
+  heardValue:     { fontWeight: '700', color: '#1A2B4A', fontSize: 18 },
+  noSpeechText:   { fontSize: 14, color: '#E65100', textAlign: 'center' },
+  processingText: { fontSize: 14, color: '#6B7B9A', textAlign: 'center' },
+  errorText:      { fontSize: 14, color: '#C62828', textAlign: 'center' },
 
   footer:   { paddingHorizontal: 16, paddingBottom: 36 },
   navRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

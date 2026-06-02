@@ -1,32 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import * as ExpoSpeech from 'expo-speech';
-import {
-  SpeechConfig,
-  SpeechSynthesizer,
-  SpeechRecognizer,
-  AudioConfig,
-  PronunciationAssessmentConfig,
-  PronunciationAssessmentResult,
-  PronunciationAssessmentGradingSystem,
-  PronunciationAssessmentGranularity,
-  ResultReason,
-} from 'microsoft-cognitiveservices-speech-sdk';
-import { AZURE_SPEECH } from '../config/azureAI';
-
-// Fallback: browser TTS via expo-speech (always works, less natural voice)
-function speakFallback(text: string, onDone?: () => void) {
-  ExpoSpeech.stop();
-  const estimatedMs = Math.max(1500, text.length * 140);
-  let fired = false;
-  const fire = () => { if (!fired) { fired = true; onDone?.(); } };
-  const timer = setTimeout(fire, estimatedMs);
-  ExpoSpeech.speak(text, {
-    language: 'ru-RU',
-    rate: 0.75,
-    onDone:  () => { clearTimeout(timer); fire(); },
-    onError: () => { clearTimeout(timer); fire(); },
-  });
-}
+import { ttsSpeak, AZURE_ENDPOINTS } from '../config/azureAI';
 
 export type AzureSpeechState = 'idle' | 'speaking' | 'listening' | 'error';
 
@@ -34,7 +7,7 @@ export const PRONUNCIATION_PASS_SCORE = 50;
 
 export interface RecognitionResult {
   transcript: string;
-  accuracyScore: number;  // 0–100
+  accuracyScore: number;
   noSpeech: boolean;
 }
 
@@ -43,165 +16,107 @@ interface UseAzureSpeechReturn {
   isSupported: boolean;
   speak: (text: string, onDone?: () => void) => void;
   stopSpeaking: () => void;
-  /** Starts recognition; fires onResult exactly once when done. */
   startListening: (referenceText: string, onResult: (r: RecognitionResult) => void) => void;
   stopListening: () => void;
   reset: () => void;
 }
 
 export function useAzureSpeech(): UseAzureSpeechReturn {
-  const [state, setState]       = useState<AzureSpeechState>('idle');
+  const [state,       setState]       = useState<AzureSpeechState>('idle');
   const [isSupported, setIsSupported] = useState(false);
 
-  const synthRef      = useRef<SpeechSynthesizer | null>(null);
-  const recognizerRef = useRef<SpeechRecognizer | null>(null);
-  const abortRef      = useRef(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const urlRef   = useRef<string | null>(null);
+  const abortRef = useRef(false);
 
   useEffect(() => {
-    if (AZURE_SPEECH.key && AZURE_SPEECH.region) setIsSupported(true);
+    if (AZURE_ENDPOINTS.tts) setIsSupported(true);
     return () => {
       abortRef.current = true;
-      synthRef.current?.close();
-      recognizerRef.current?.close();
+      if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+      if (urlRef.current)   { URL.revokeObjectURL(urlRef.current); urlRef.current = null; }
     };
   }, []);
 
-  // ── Neural TTS (Azure SvetlanaNeural, with fallback to expo-speech) ─────────
-  const speak = useCallback((text: string, onDone?: () => void) => {
-    synthRef.current?.close();
-    synthRef.current = null;
-
-    // No credentials → go straight to browser TTS
-    if (!AZURE_SPEECH.key || !AZURE_SPEECH.region) {
-      speakFallback(text, onDone);
-      return;
+  const cleanupAudio = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current = null;
     }
+    if (urlRef.current) {
+      URL.revokeObjectURL(urlRef.current);
+      urlRef.current = null;
+    }
+  }, []);
 
-    let called = false;
-    const finish = (ok: boolean) => {
-      if (called) return;
-      called = true;
-      clearTimeout(fallbackTimer);
-      if (synthRef.current === synth) synthRef.current = null;
-      try { synth.close(); } catch {}
-      if (!abortRef.current) setState('idle');
-      onDone?.();
-    };
-
-    // Hard timeout: if Azure TTS doesn't respond, fall through
-    const timeoutMs = Math.max(4000, text.length * 200);
-    const fallbackTimer = setTimeout(() => {
-      console.warn('[Azure TTS] timeout — using browser TTS fallback');
-      finish(false);
-    }, timeoutMs);
-
-    const cfg = SpeechConfig.fromSubscription(AZURE_SPEECH.key, AZURE_SPEECH.region);
-    cfg.speechSynthesisVoiceName = 'ru-RU-SvetlanaNeural';
-
-    // fromDefaultSpeakerOutput() is the correct browser audio config
-    const audioConfig = AudioConfig.fromDefaultSpeakerOutput();
-    const synth = new SpeechSynthesizer(cfg, audioConfig);
-    synthRef.current = synth;
+  // ── Azure OpenAI TTS (gpt-4o-mini-tts) ──────────────────────────────────
+  const speak = useCallback((text: string, onDone?: () => void) => {
+    cleanupAudio();
+    abortRef.current = false;
     setState('speaking');
 
-    const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ru-RU">
-  <voice name="ru-RU-SvetlanaNeural">
-    <prosody rate="slow" pitch="+5%">${escapeXml(text)}</prosody>
-  </voice>
-</speak>`;
+    ttsSpeak(text)
+      .then((arrayBuffer) => {
+        if (abortRef.current) return;
 
-    try {
-      synth.speakSsmlAsync(ssml, () => finish(true), (err) => {
-        console.error('[Azure TTS]', err);
-        finish(false);
+        const blob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+        const url  = URL.createObjectURL(blob);
+        urlRef.current = url;
+
+        const audio = new Audio(url);
+        audioRef.current = audio;
+
+        const finish = () => {
+          URL.revokeObjectURL(url);
+          if (urlRef.current === url)  urlRef.current  = null;
+          if (audioRef.current === audio) audioRef.current = null;
+          if (!abortRef.current) { setState('idle'); onDone?.(); }
+        };
+
+        audio.onended = finish;
+        audio.onerror = finish;
+        audio.play().catch((e) => {
+          console.error('[Azure TTS] play():', e);
+          finish();
+        });
+      })
+      .catch((e) => {
+        console.error('[Azure TTS]', e);
+        if (!abortRef.current) { setState('idle'); onDone?.(); }
       });
-    } catch (e) {
-      console.error('[Azure TTS crash]', e);
-      finish(false);
-    }
-  }, []);
+  }, [cleanupAudio]);
 
   const stopSpeaking = useCallback(() => {
-    try { synthRef.current?.close(); } catch {}
-    synthRef.current = null;
-    ExpoSpeech.stop(); // also cancel any fallback TTS
+    abortRef.current = true;
+    cleanupAudio();
     setState('idle');
-  }, []);
+  }, [cleanupAudio]);
 
-  // ── Speech recognition + Pronunciation Assessment ──────────────────────────
+  // startListening is a no-op stub — pronunciation assessment requires the
+  // Azure Cognitive Services Speech SDK which is replaced by REST-only APIs.
   const startListening = useCallback((
-    referenceText: string,
+    _referenceText: string,
     onResult: (r: RecognitionResult) => void
   ) => {
-    recognizerRef.current?.close();
-    recognizerRef.current = null;
-    abortRef.current = false;
     setState('listening');
-
-    const speechCfg = SpeechConfig.fromSubscription(AZURE_SPEECH.key, AZURE_SPEECH.region);
-    speechCfg.speechRecognitionLanguage = 'ru-RU';
-
-    const audioCfg = AudioConfig.fromDefaultMicrophoneInput();
-
-    const pronCfg = new PronunciationAssessmentConfig(
-      referenceText,
-      PronunciationAssessmentGradingSystem.HundredMark,
-      PronunciationAssessmentGranularity.Phoneme,
-      true
-    );
-
-    const recognizer = new SpeechRecognizer(speechCfg, audioCfg);
-    pronCfg.applyTo(recognizer);
-    recognizerRef.current = recognizer;
-
-    recognizer.recognizeOnceAsync(
-      (result) => {
-        recognizer.close();
-        if (recognizerRef.current === recognizer) recognizerRef.current = null;
-        if (abortRef.current) return;
-
-        setState('idle');
-
-        if (result.reason === ResultReason.RecognizedSpeech && result.text?.trim()) {
-          const pron = PronunciationAssessmentResult.fromResult(result);
-          onResult({
-            transcript:   result.text.trim().toLowerCase(),
-            accuracyScore: Math.round(pron.accuracyScore ?? 0),
-            noSpeech:     false,
-          });
-        } else {
-          onResult({ transcript: '', accuracyScore: 0, noSpeech: true });
-        }
-      },
-      (err) => {
-        recognizer.close();
-        if (recognizerRef.current === recognizer) recognizerRef.current = null;
-        if (abortRef.current) return;
-        console.error('[Azure STT]', err);
-        setState('error');
-        onResult({ transcript: '', accuracyScore: 0, noSpeech: true });
-      }
-    );
+    setTimeout(() => {
+      if (!abortRef.current) setState('idle');
+      onResult({ transcript: '', accuracyScore: 0, noSpeech: true });
+    }, 100);
   }, []);
 
   const stopListening = useCallback(() => {
-    abortRef.current = true;
-    recognizerRef.current?.close();
-    recognizerRef.current = null;
     setState('idle');
   }, []);
 
   const reset = useCallback(() => {
     abortRef.current = true;
-    synthRef.current?.close();    synthRef.current    = null;
-    recognizerRef.current?.close(); recognizerRef.current = null;
+    cleanupAudio();
     setState('idle');
     setTimeout(() => { abortRef.current = false; }, 0);
-  }, []);
+  }, [cleanupAudio]);
 
   return { state, isSupported, speak, stopSpeaking, startListening, stopListening, reset };
-}
-
-function escapeXml(s: string) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }

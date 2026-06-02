@@ -1,0 +1,30 @@
+{
+  "lessons": [
+    {
+      "id": "syllable_1",
+      "title": "Урок 4: Составь слова",
+      "description": "Соедини слоги: ма, ва, ка",
+      "icon": "🔗",
+      "leftSyllables": ["ма", "ва", "ка"],
+      "rightSyllables": ["ша", "ма", "ла", "за", "па"],
+      "correctPairs": [
+        { "left": "ма", "right": "ма", "word": "мама",  "emoji": "👩" },
+        { "left": "ва", "right": "за", "word": "ваза",  "emoji": "🏺" },
+        { "left": "ка", "right": "ша", "word": "каша",  "emoji": "🥣" }
+      ]
+    },
+    {
+      "id": "syllable_2",
+      "title": "Урок 5: Составь слова",
+      "description": "Соедини слоги: ко, но, ру",
+      "icon": "🔗",
+      "leftSyllables": ["ко", "но", "ру"],
+      "rightSyllables": ["га", "ка", "та", "за", "ма"],
+      "correctPairs": [
+        { "left": "ко", "right": "за", "word": "коза",  "emoji": "🐐" },
+        { "left": "но", "right": "га", "word": "нога",  "emoji": "🦵" },
+        { "left": "ру", "right": "ка", "word": "рука",  "emoji": "🤚" }
+      ]
+    }
+  ]
+}
